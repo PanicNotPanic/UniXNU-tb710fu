@@ -7,7 +7,7 @@
 //   domain 0 (0x17d91000): hw slots=2 (TB710FU logical cpu0: A520 E-core, MPIDR 0x000)
 //   domain 1 (0x17d92000): hw slots=2 (TB710FU logical cpu3,4: A720-low, MPIDR 0x500,0x600)
 //   domain 2 (0x17d93000): hw slots=1 (TB710FU logical cpu5: Cortex-X4, MPIDR 0x700)
-//   domain 3 (0x17d94000): hw slots=3 (TB710FU logical cpu1,2: A720-high, MPIDR 0x300,0x400)
+//   domain 3 (0x17d94000): hw slots=3 (TB710FU logical cpu1,2: A720-high, MPIDR 0x200,0x400 on this unit; pinned DTSI uses 0x300,0x400)
 //   L3 EPSS  (0x17d90000): shared-offset vote 0x90, LUT 0x100
 //
 // Boot arg `tb710fu-cpufreq=<mode>` (default 4):

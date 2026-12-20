@@ -1,7 +1,11 @@
 # Evidence inventory only. This is not an input file consumed by UniXNU.
 model = "Lenovo TB710FU"
 soc = "SM8650Q-AB"
-enabled_mpidr_reference = ["0x000", "0x300", "0x400", "0x500", "0x600", "0x700"]
+# Device-specific override (user-reported): MPIDR 0x300 (cpu@300) is nonfunctional on
+# this unit; the corresponding core at MPIDR 0x200 (cpu@200) works. The pinned
+# sm8650.dtsi still marks cpu@200 disabled and cpu@300 enabled, so the DTB used for
+# this unit must be rebuilt with those two status values swapped before flashing.
+enabled_mpidr_reference = ["0x000", "0x200", "0x400", "0x500", "0x600", "0x700"]
 cpu_reference_commit = "4d04410798b538fbe4b50664e3a66d9500a2ed31"
 native_pac_el1_qualified = false
 runtime_dtb_qualified = false

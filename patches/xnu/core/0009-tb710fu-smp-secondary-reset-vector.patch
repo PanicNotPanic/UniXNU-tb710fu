@@ -5,8 +5,9 @@ Source: Pinned official UniXNU@0c1bac3d51a3009dca1708b15a5198f4b43d057a
 patches/xnu/native-smp-secondary.patch (second hunk only; MAX_CPUS=8 is
 already applied by bcm2837-machine-config.patch).
 
-Reason: SM8650Q-AB numbers its 6 enabled cores in MPIDR Affinity1
-(0x000, 0x300, 0x400, 0x500, 0x600, 0x700). Without HAS_CLUSTER,
+Reason: SM8650Q-AB numbers its 6 enabled cores in MPIDR Affinity1.
+Device-specific override: this unit uses MPIDR 0x200 in place of the pinned
+0x300 (0x000, 0x200, 0x400, 0x500, 0x600, 0x700). Without HAS_CLUSTER,
 start.s masks MPIDR_EL1 to 0xFF, causing all secondary cores to collide
 with BootCpuData (0x00, cpu_reset_handler == 0) and spin forever at
 Lskip_cpu_reset_handler. Enabling the 0xFFFF mask under BCM2837 lets

@@ -79,7 +79,7 @@ For later measurements on the same board, see [progt peripheral evidence](PROGT_
 
 | Area | Same-device source facts or prior observations | Clean-project limit |
 | --- | --- | --- |
-| CPU | The pinned DTSI disables physical CPU affinities `0x100` and `0x200`; enabled references are `0x000,0x300,0x400,0x500,0x600,0x700` | Confirm from the selected stock DT; Linux logical CPU indices are not MPIDRs |
+| CPU | Device-specific override (user-reported): `cpu@300` (MPIDR `0x300`) is nonfunctional on this unit and `cpu@200` (`0x200`) works. The pinned DTSI disables `0x100` and `0x200`; target enabled references for this unit are `0x000,0x200,0x400,0x500,0x600,0x700` | Rebuild the DTB with `cpu@200` enabled and `cpu@300` disabled before flashing; Linux logical CPU indices are not MPIDRs |
 | CPU features | Prior Linux EL0 feature strings include `paca` and `pacg` | Per-core EL1 PAC register access and instruction behavior remain unqualified |
 | Interrupts | GICD `0x17100000/0x10000`, GICR `0x17180000/0x200000`, reference stride `0x40000`; reference PSCI method `smc` | Confirm GICR affinity, PSCI ownership, timer frequency and IPI behavior on this firmware |
 | Memory | Mainline reserved ranges and the previous UEFI memory table are available as sources | Actual DDR banks and loader-owned ranges require qualified stock/live firmware input |
