@@ -113,14 +113,16 @@ lba_bytes = 4096
 # same inputs with them yields model='Mac17,11', /product with 35 properties and
 # /chosen osenvironment + boot-uuid + root-matching.
 #   chip_id          -- Mac17,11 / T6050 identity, confirmed by the user
-#   owned_memory_size -- the DarwinBoot window this board asks for. 5 GiB is the
-#                       largest contiguous System RAM run in the live TB710FU
-#                       device tree (0x8C0000000 + 0x140000000). The rest of
-#                       the 8 GiB is firmware-held, absent from the UEFI map,
-#                       or in the low bank this span cannot manage.
+#   owned_memory_size -- the DarwinBoot window this board asks for. 8 GiB
+#                       boards request 6 GiB (0x180000000), covering the high
+#                       bank 0x880000000..0xA00000000. This 12 GiB board
+#                       requests 8 GiB (0x200000000), covering
+#                       0x880000000..0xA80000000; 8 GiB is the maximum that
+#                       DarwinBoot WindowSizeValid accepts (a 10 GiB request is
+#                       rejected with EFI_COMPROMISED_DATA).
 #   owned_memory_excluded_ranges -- let DarwinBoot describe non-free pages inside
 #                       that window (a firmware allocation, an undescribed gap)
-#                       instead of requiring one 5 GiB free run.
+#                       instead of requiring one contiguous free run.
 # Evidence: docs/MEMORY_MAP_8GB.md, scripts/check-tb710fu-memory-map.py
 [payload]
 # The FatFs volume DarwinBoot mounts from vendor_boot. 86 MiB holds the LZMA kernel (~24.2 MiB),
@@ -208,7 +210,7 @@ partially-occluded-display = 0
 
 [payload.adt]
 chip_id = "0x6050"
-owned_memory_size = "0x180000000"
+owned_memory_size = "0x200000000"
 owned_memory_excluded_ranges = 64
 owned_memory_outside_ranges = 64
 owned_memory_outside_reserved = ["0xa6100000:0xf00000", "0xd0000000:0x10000"]
