@@ -1,0 +1,25 @@
+Subject: [PATCH] WindowSize: accept a 10 GiB DarwinBoot window
+
+The TB710FU 12 GiB layout has a 10 GiB span in bank 1 (0x880000000..0xB00000000,
+with two small firmware holes excluded by the ADT table). The loader's parser
+bound was still the 8 GiB default, so a 9 or 10 GiB darwinboot-memory-size was
+rejected with EFI_COMPROMISED_DATA before allocation.
+
+Raise only the upper parser bound to 10 GiB; the minimum, the 2 MiB alignment
+and the single head allocation in a real free run are unchanged. XNU's own
+native 4 KiB bootstrap pool is a separate kernel-side limit.
+
+diff --git a/DarwinBootPkg/Driver/WindowSize.h b/DarwinBootPkg/Driver/WindowSize.h
+--- a/DarwinBootPkg/Driver/WindowSize.h
++++ b/DarwinBootPkg/Driver/WindowSize.h
+@@ -3,7 +3,9 @@
+ #define DARWINBOOT_WINDOW_SIZE_H
+ // Allocation still requires one real conventional-memory run. This is a
+ // parser bound, never a declaration of available RAM or an allocation fallback.
++// The TB710FU 12 GiB layout asks for up to a 10 GiB window in bank 1; XNU's
++// bootstrap page-table pool still bounds how large a window the kernel can map.
+ static inline int DarwinWindowSizeValid(unsigned long long size) {
+-  return size >= 0x10000000ULL && size <= 0x200000000ULL && !(size & 0x1fffffULL);
++  return size >= 0x10000000ULL && size <= 0x280000000ULL && !(size & 0x1fffffULL);
+ }
+ #endif

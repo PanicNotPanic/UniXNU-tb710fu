@@ -37,9 +37,9 @@ class FirmwarePatchTests(unittest.TestCase):
                     self.assertEqual(argv[:2], ['git', '-C'])
                     self.assertEqual(argv[3:6], ['apply', '--verbose', '--check'])
                     groups[argv[2]] = [p.name[:4] for p in argv[6:]]
-                expected = {source: ['0003', '0005'], uefi: ['0001']}
+                expected = {source: ['0003', '0005', '0007'], uefi: ['0001']}
                 if '--lzma' in flags:
-                    expected[darwin] = ['0002', '0004']
+                    expected[darwin] = ['0002', '0004', '0006']
                     prepare.assert_called_once()
                 else:
                     prepare.assert_not_called()

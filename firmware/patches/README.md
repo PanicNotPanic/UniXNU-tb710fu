@@ -11,9 +11,9 @@ Use `NNNN-target-description.patch` names. The target selects the checkout.
 
 | Target | Checkout | Patches | Variants |
 | --- | --- | --- | --- |
-| `unixnu` | UniXNU | 0003 adds Tools, 0005 skips the second menu | All |
+| `unixnu` | UniXNU | 0003 adds Tools, 0005 skips the second menu, 0007 allows up to a 10 GiB owned window | All |
 | `simplefb` | uefi-sheng | 0001 validates the framebuffer | All |
-| `darwinboot` | UniXNU/drivers/DarwinBoot | 0002 adds LZMA, 0004 marks handoff stages | LZMA |
+| `darwinboot` | UniXNU/drivers/DarwinBoot | 0002 adds LZMA, 0004 marks handoff stages, 0006 allows a 10 GiB window | LZMA |
 
 The build rechecks each group before applying it and records the names,
 targets and SHA-256 digests in `firmware-result.json`. Update the routing
