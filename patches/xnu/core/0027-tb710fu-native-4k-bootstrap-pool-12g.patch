@@ -1,0 +1,25 @@
+From: UniXNU PR #249 (CrossDarwin), extended for 12 GiB TB710FU
+Subject: Native 4 KiB bootstrap pool for owned windows up to 12 GiB
+
+The 22-page pool of 0004 covers windows up to 9 GiB.  The TB710FU 12 GiB
+layout uses a DarwinBoot-owned window up to 10 GiB (bank 1 alone is 10 GiB),
+whose worst case needs 24 bootstrap pages (two roots plus up to eleven L2
+pages for each of the physical and virtual mappings when each base straddles
+an extra 1 GiB region).  Size the pool for 12 GiB (28 pages) so both the
+9 GiB and 10 GiB windows boot without the arm_vm_init capacity panic.
+
+diff --git a/osfmk/arm/pmap/pmap.h b/osfmk/arm/pmap/pmap.h
+--- a/osfmk/arm/pmap/pmap.h
++++ b/osfmk/arm/pmap/pmap.h
+@@ -118,9 +118,9 @@
+ #define BOOTSTRAP_TABLE_SIZE (ARM_PGBYTES * 34)
+ #elif !defined(APPLE_ARM64_ARCH_FAMILY) && !__ARM_16K_PG__
+-/* Native 4 KiB: two roots plus up to ten L2 pages per mapping of up to 9 GiB.
++/* Native 4 KiB: two roots plus up to thirteen L2 pages per mapping of up to 12 GiB.
+  * The physical and virtual bases may each straddle an extra 1 GiB region.
+  */
+-#define BOOTSTRAP_TABLE_SIZE (ARM_PGBYTES * 22)
++#define BOOTSTRAP_TABLE_SIZE (ARM_PGBYTES * 28)
+ #else /* defined(ARM_LARGE_MEMORY) */
+ #define BOOTSTRAP_TABLE_SIZE (ARM_PGBYTES * 8)
+ #endif /* defined(ARM_LARGE_MEMORY) */

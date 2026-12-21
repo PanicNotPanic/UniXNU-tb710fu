@@ -60,7 +60,7 @@ clang++ -arch arm64 -mmacosx-version-min=26.0 -isysroot "$SDK" \
   -c "$SCRIPT_DIR/Plugin/OPDUnlockMechanism.mm" \
   -o "$OUT_DIR/OPDUnlockMechanism.o"
 
-swiftc -parse-as-library -whole-module-optimization -target arm64-apple-macos26.0 -sdk "$SDK" "${PLUGIN_ARGS[@]}" -O \
+swiftc -parse-as-library -whole-module-optimization -target arm64-apple-macos26.0 -sdk "$SDK" -disable-sandbox "${PLUGIN_ARGS[@]}" -O \
   -module-name OPDUnlockPlugin \
   -emit-object \
   "$SCRIPT_DIR/Plugin/OPDPatternGridView.swift" \
