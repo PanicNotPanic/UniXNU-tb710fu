@@ -21,7 +21,7 @@ ever marked volatile or empty.
 
 --- a/objc/NativeAdrenoMetalV2/NativeAdrenoMetalV2.mm
 +++ b/objc/NativeAdrenoMetalV2/NativeAdrenoMetalV2.mm
-@@ -10048,6 +10048,7 @@
+@@ -9867,6 +9867,7 @@ @interface NMV2Buffer : NMV2Object <MTLBuffer> {
      uint64_t _purgedAllocBytes;
      uint32_t _childViewPinCount;
      std::atomic<uint64_t> _purgeGen;
@@ -29,7 +29,7 @@ ever marked volatile or empty.
      BOOL _backingPurged;
      BOOL _isArgumentBuffer;
  }
-@@ -10131,6 +10132,7 @@
+@@ -9950,6 +9951,7 @@ @interface NMV2Texture : NMV2Object <MTLTexture> {
      uint64_t _purgedAllocBytes;
      uint32_t _childViewPinCount;
      std::atomic<uint64_t> _purgeGen;
@@ -37,7 +37,7 @@ ever marked volatile or empty.
      BOOL _backingPurged;
      BOOL _pinnedParentBuffer;
      BOOL _pinnedParentTexture;
-@@ -12976,19 +12978,31 @@
+@@ -12758,7 +12760,17 @@ + (const char *)nmV2ReferenceIOGPUClassName { return "IOGPUMetalBuffer"; }
  - (id<MTLDevice>)device { return _device; }
  - (NSUInteger)length { return _length; }
  - (void *)contents {
@@ -56,11 +56,7 @@ ever marked volatile or empty.
      NmV2ResourceInfo res{};
      NMV2_LOCK_RAW(_purgeLock) {
          if (_backingPurged || _res.token_id == 0) return nullptr;
-         res = _res;
-     }
-     if (_physRange.byteExtent > 0ULL) {
-         NMV2DeviceState *st = nm_v2_state(_device);
-         if (st) {
+@@ -12770,7 +12782,9 @@ - (void *)contents {
              [st _invalidateShadowRootsOverlappingRange:_physRange];
          }
      }
@@ -71,7 +67,7 @@ ever marked volatile or empty.
      if (_isHostImport && res.token_id != 0) {
          NMV2DeviceState *st = nm_v2_state(_device);
          const uint64_t curEpoch = st ? (st->_cpuDirtyEpoch.load(std::memory_order_acquire) + 1ULL) : 0ULL;
-@@ -13007,15 +13017,27 @@
+@@ -12789,15 +12803,27 @@ - (void *)contents {
      return res.cpu_ptr;
  }
  - (uint64_t)gpuAddress {
@@ -99,7 +95,7 @@ ever marked volatile or empty.
      NMV2_LOCK_RAW(_purgeLock) { return _backingPurged ? 0u : (NSUInteger)_res.size_bytes; }
  }
  - (MTLCPUCacheMode)cpuCacheMode {
-@@ -13616,6 +13638,7 @@
+@@ -13398,6 +13424,7 @@ - (MTLPurgeableState)setPurgeableState:(MTLPurgeableState)state {
          }
      }
      if (state == MTLPurgeableStateEmpty) {
@@ -107,7 +103,7 @@ ever marked volatile or empty.
          NmV2ResourceInfo toDestroy{};
          MTLPurgeableState prev = MTLPurgeableStateNonVolatile;
          BOOL untrack = NO;
-@@ -13649,6 +13672,7 @@
+@@ -13431,6 +13458,7 @@ - (MTLPurgeableState)setPurgeableState:(MTLPurgeableState)state {
          return prev;
      }
      if (state == MTLPurgeableStateVolatile) {
@@ -115,9 +111,9 @@ ever marked volatile or empty.
          MTLPurgeableState prev = MTLPurgeableStateNonVolatile;
          BOOL track = NO;
          NMV2_LOCK_RAW(_purgeLock) {
-@@ -14464,6 +14488,9 @@
-     return (NSUInteger)_parentRelativeSlice;
- }
+@@ -14246,6 +14274,9 @@ - (NSUInteger)iosurfacePlane { return _iosurfacePlane; }
+ - (NSUInteger)bufferOffset { return _bufferOffset; }
+ - (NSUInteger)bufferBytesPerRow { return _iosurfaceShadowRoot ? _iosurfaceShadowRoot->_origBpr : (_isBufferShadow ? _bufShadowOrigBpr : _bytesPerRow); }
  - (uint64_t)gpuAddress {
 +    if (__builtin_expect(!_everPurgeable.load(std::memory_order_acquire), 1)) {
 +        return _res.gpu_va;
@@ -125,8 +121,8 @@ ever marked volatile or empty.
      NMV2_LOCK_RAW(_purgeLock) { return _backingPurged ? 0ULL : _res.gpu_va; }
  }
  - (uint64_t)gpuHandle {
-@@ -14499,13 +14526,22 @@
-     return MTLResourceID{fallbackTok};
+@@ -14281,13 +14312,22 @@ - (MTLResourceID)gpuResourceID {
+     return MTLResourceID{fallbackTok ? fallbackTok : _globalTraceObjectID};
  }
  - (uint64_t)allocationID {
 +    if (__builtin_expect(!_everPurgeable.load(std::memory_order_acquire), 1)) {
@@ -148,7 +144,7 @@ ever marked volatile or empty.
      NMV2_LOCK_RAW(_purgeLock) { return _backingPurged ? 0u : (NSUInteger)_res.size_bytes; }
  }
  - (MTLCPUCacheMode)cpuCacheMode { return _desc ? _desc.cpuCacheMode : MTLCPUCacheModeDefaultCache; }
-@@ -14621,6 +14657,7 @@
+@@ -14403,6 +14443,7 @@ - (MTLPurgeableState)setPurgeableState:(MTLPurgeableState)state {
          }
      }
      if (state == MTLPurgeableStateEmpty) {
@@ -156,7 +152,7 @@ ever marked volatile or empty.
          NmV2ResourceInfo toDestroy{};
          uint32_t oldSlot = 0u;
          MTLPurgeableState prev = MTLPurgeableStateNonVolatile;
-@@ -14661,6 +14698,7 @@
+@@ -14444,6 +14485,7 @@ - (MTLPurgeableState)setPurgeableState:(MTLPurgeableState)state {
          return prev;
      }
      if (state == MTLPurgeableStateVolatile) {
